@@ -154,7 +154,7 @@
             this.BtnCancel.Name = "BtnCancel";
             this.BtnCancel.Size = new System.Drawing.Size(63, 27);
             this.BtnCancel.TabIndex = 54;
-            this.BtnCancel.Text = "Canselar";
+            this.BtnCancel.Text = "Cancelar";
             this.BtnCancel.UseVisualStyleBackColor = false;
             this.BtnCancel.Click += new System.EventHandler(this.BtnCancel_Click);
             // 

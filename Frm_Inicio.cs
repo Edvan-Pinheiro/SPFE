@@ -32,20 +32,19 @@ namespace SHOW_PHOTO_FOTO_EDITOR
 
         private void Velocidade_Tick(object sender, EventArgs e)
         {
-            g = Graphics.FromImage(IMG);
-
-            g.Clear(Color.Purple);
-
-            g.FillRectangle(Brushes.DeepPink, new Rectangle(0, 0, (int)(BarraTotal * BarraValor), BarraY));
-
-            g.DrawString(BarraTotal + "%", new Font("Arial", BarraY - 7), Brushes.White, new PointF(BarraX - 40, BarraY / 10));
+            using (Graphics g = Graphics.FromImage(IMG))
+            using (Font f = new Font("Arial", BarraY - 7))
+            {
+                g.Clear(Color.Purple);
+                g.FillRectangle(Brushes.DeepPink, new Rectangle(0, 0, (int)(BarraTotal * BarraValor), BarraY));
+                g.DrawString(BarraTotal + "%", f, Brushes.White, new PointF(BarraX - 40, BarraY / 10));
+            }
 
             BarraDeDados.Image = IMG;
 
             BarraTotal++;
             if (BarraTotal > 100)
             {
-                g.Dispose();
                 Velocidade.Enabled = false;
                 Frm_Principal pp = new Frm_Principal();
                 pp.Show();

@@ -138,7 +138,9 @@ namespace SHOW_PHOTO_FOTO_EDITOR
 
         private void Verificar_Tick(object sender, EventArgs e)
         {
+            Graf?.Dispose();
             Graf = Canvas.CreateGraphics();
+            P?.Dispose();
             P = new Pen(CorAtual.BackColor, Tamanho);
             if (Efeito == 0)
             {
@@ -164,9 +166,12 @@ namespace SHOW_PHOTO_FOTO_EDITOR
             pictureBox2.Width = Tamanho;
             pictureBox2.Height = Tamanho;
 
-            GraphicsPath xx = new GraphicsPath();
-            xx.AddEllipse(0, 0, pictureBox2.Width, pictureBox2.Height);
-            pictureBox2.Region = new Region(xx);
+            using (GraphicsPath xx = new GraphicsPath())
+            {
+                xx.AddEllipse(0, 0, pictureBox2.Width, pictureBox2.Height);
+                pictureBox2.Region?.Dispose();
+                pictureBox2.Region = new Region(xx);
+            }
 
             AA = HSA.Value;
             RR = HSR.Value;
@@ -256,7 +261,7 @@ namespace SHOW_PHOTO_FOTO_EDITOR
 
         private void BtnAbrirTexturas_Click(object sender, EventArgs e)
         {
-            AbrirCoisas.Filter = "Imagem Boa (*.png)|*.png|Imagem (*.jpg)|*.jpg|Imagem (*.jpeg)|*.jpeg|Imagem Animada (*.gif)|*.gif|Arquivos (*.Nasca)|*.Nasca";
+            AbrirCoisas.Filter = "Imagem Boa (*.png)|*.png|Imagem (*.jpg)|*.jpg|Imagem (*.jpeg)|*.jpeg|Imagem Animada (*.gif)|*.gif|Arquivos SPFE (*.spfe)|*.spfe";
             if (AbrirCoisas.ShowDialog() == DialogResult.OK)
             {
                 prever3d.ImageLocation = AbrirCoisas.FileName;
@@ -513,9 +518,14 @@ namespace SHOW_PHOTO_FOTO_EDITOR
 
         private void BtnFiltros_Click(object sender, EventArgs e)
         {
-            if(mms.ShowDialog() == DialogResult.OK)
+            if (IMG == null && Canvas.Width > 0 && Canvas.Height > 0)
             {
-                FRM_Filtros ff = new FRM_Filtros(Nome, novinho.Propriedades, IMG);
+                IMG = new Bitmap(Canvas.Width, Canvas.Height);
+                Canvas.DrawToBitmap(IMG, new Rectangle(0, 0, Canvas.Width, Canvas.Height));
+            }
+            if (mms.ShowDialog() == DialogResult.OK)
+            {
+                FRM_Filtros ff = new FRM_Filtros(string.IsNullOrEmpty(Nome) ? "Sem Titulo" : Nome, novinho.Propriedades ?? "Projeto", IMG);
                 ff.Show();
                 this.Hide();
             }
@@ -531,9 +541,13 @@ namespace SHOW_PHOTO_FOTO_EDITOR
             if (data != null)
             {
                 var filenames = data as string[];
-                if (filenames.Length > 1)
+                if (filenames != null && filenames.Length >= 1)
                 {
-                    Img3DT.Image = Image.FromFile(filenames[0]);
+                    using (Image img = Image.FromFile(filenames[0]))
+                    {
+                        Img3DT.Image?.Dispose();
+                        Img3DT.Image = new Bitmap(img);
+                    }
                 }
             }
         }
@@ -551,14 +565,17 @@ namespace SHOW_PHOTO_FOTO_EDITOR
 
         private void VerCor_Tick(object sender, EventArgs e)
         {
-            Coselecionada = new Bitmap(1, 1);
-            Graf = Graphics.FromImage(Coselecionada);
-            Graf.CopyFromScreen(new Point(MousePosition.X, MousePosition.Y), new Point(0, 0), Coselecionada.Size);
-            CorAtual.BackColor = Coselecionada.GetPixel(0, 0);
-            HSA.Value = CorAtual.BackColor.A;
-            HSR.Value = CorAtual.BackColor.R;
-            HSG.Value = CorAtual.BackColor.G;
-            HSB.Value = CorAtual.BackColor.B;
+            using (Bitmap pixelBmp = new Bitmap(1, 1))
+            using (Graphics gScreen = Graphics.FromImage(pixelBmp))
+            {
+                gScreen.CopyFromScreen(new Point(MousePosition.X, MousePosition.Y), new Point(0, 0), pixelBmp.Size);
+                Color picked = pixelBmp.GetPixel(0, 0);
+                CorAtual.BackColor = picked;
+                HSA.Value = Math.Max(HSA.Minimum, Math.Min(HSA.Maximum, picked.A));
+                HSR.Value = Math.Max(HSR.Minimum, Math.Min(HSR.Maximum, picked.R));
+                HSG.Value = Math.Max(HSG.Minimum, Math.Min(HSG.Maximum, picked.G));
+                HSB.Value = Math.Max(HSB.Minimum, Math.Min(HSB.Maximum, picked.B));
+            }
         }
 
         private void Cores_MouseDown(object sender, MouseEventArgs e)
@@ -685,7 +702,7 @@ namespace SHOW_PHOTO_FOTO_EDITOR
             if(Salvarap.Visible == true)
             {
                 SaveFileDialog SalvarCoisas = new SaveFileDialog();
-                SalvarCoisas.Filter = "Imagem Boa |*.png|Imagem |*.ico|Imagem Animada |*.gif|Imagem Comum |*.jpeg|Arquivos Nasca |*.Nasca";
+                SalvarCoisas.Filter = "Imagem Boa |*.png|Imagem |*.ico|Imagem Animada |*.gif|Imagem Comum |*.jpeg|Arquivos SPFE |*.spfe";
                 if (Canvas.Size.Width >= PnlCapituradeTela.Size.Width && Canvas.Size.Height >= PnlCapituradeTela.Size.Height)
                 {
                     IMG = new Bitmap(PnlCapituradeTela.Size.Width, PnlCapituradeTela.Size.Height);
@@ -711,31 +728,32 @@ namespace SHOW_PHOTO_FOTO_EDITOR
                     Graf.Dispose();
                 }
 
-                SalvarCoisas.FileName = Nome;
+                SalvarCoisas.FileName = string.IsNullOrWhiteSpace(Nome) ? "spfe-projeto" : Nome;
 
                 if (SalvarCoisas.ShowDialog() == DialogResult.OK)
                 {
                     try
                     {
-                        if (SalvarCoisas.FileName.Contains(".png"))
+                        string ext = System.IO.Path.GetExtension(SalvarCoisas.FileName).ToLowerInvariant();
+                        if (ext == ".png")
                         {
                             IMG.Save(SalvarCoisas.FileName, ImageFormat.Png);
                         }
-                        else if (SalvarCoisas.FileName.Contains(".ico"))
+                        else if (ext == ".ico")
                         {
                             IMG.Save(SalvarCoisas.FileName, ImageFormat.Icon);
                         }
-                        else if (SalvarCoisas.FileName.Contains(".jpeg"))
+                        else if (ext == ".jpeg" || ext == ".jpg")
                         {
                             IMG.Save(SalvarCoisas.FileName, ImageFormat.Jpeg);
                         }
-                        else if (SalvarCoisas.FileName.Contains(".gif"))
+                        else if (ext == ".gif")
                         {
                             IMG.Save(SalvarCoisas.FileName, ImageFormat.Gif);
                         }
-                        else if (SalvarCoisas.FileName.Contains(".Nasca"))
+                        else if (ext == ".spfe")
                         {
-                            IMG.Save(SalvarCoisas.FileName);
+                            IMG.Save(SalvarCoisas.FileName, ImageFormat.Png);
                         }
                         Salvarap.Visible = false;
                     }

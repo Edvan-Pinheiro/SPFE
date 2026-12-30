@@ -97,7 +97,10 @@ namespace SHOW_PHOTO_FOTO_EDITOR
             g.DrawLine(p, new Point(cx, 0), new Point(cx, HEIGHT));
             g.DrawLine(p, new Point(0, cy), new Point(WIDTH, cy));
 
-            g.DrawLine(new Pen(Color.Black, 1f), new Point(cx, cy), new Point(tx, ty));
+            using (Pen clearPen = new Pen(Color.Black, 1f))
+            {
+                g.DrawLine(clearPen, new Point(cx, cy), new Point(tx, ty));
+            }
             g.DrawLine(p, new Point(cx, cy), new Point(x, y));
 
             Img_EFX.Image = bmp;
@@ -108,6 +111,7 @@ namespace SHOW_PHOTO_FOTO_EDITOR
             u++;
             if (u == tt)
             {
+                bmp?.Dispose();
                 bmp = new Bitmap(WIDTH + 1, HEIGHT + 1);
                 cx = WIDTH / 2;
                 cy = HEIGHT / 2;
@@ -266,7 +270,7 @@ namespace SHOW_PHOTO_FOTO_EDITOR
                 new float[]{0.587f, 0.587f, 0.587f, 0, 0},
                 new float[]{0.114f, 0.114f, 0.114f, 0, 0},
                 new float[]{0, 0, 0, 1, 0},
-                new float[]{0, 0, 0, 0, 0}
+                new float[]{0, 0, 0, 0, 1}
             });
             ia.SetColorMatrix(cmPicture);
             Graphics g = Graphics.FromImage(bmpInverted);
@@ -793,9 +797,10 @@ namespace SHOW_PHOTO_FOTO_EDITOR
 
         private void BtnAplicarFX_Click(object sender, EventArgs e)
         {
+            if (bb == null) return;
             Salvarap.Visible = true;
             PnlC.Visible = false;
-            IMG = bb;
+            IMG = new Bitmap(bb);
             i = IMG;
             PreverFiltro.BackgroundImage = IMG;
             Img_EFX.Image = null;
@@ -879,36 +884,37 @@ namespace SHOW_PHOTO_FOTO_EDITOR
 
         private void BtnSalvar_Click(object sender, EventArgs e)
         {
-            if (Salvarap.Visible == true)
+            if (Salvarap.Visible == true && IMG != null)
             {
                 SaveFileDialog SalvarCoisas = new SaveFileDialog();
-                SalvarCoisas.Filter = "Imagem Boa |*.png|Imagem |*.ico|Imagem Animada |*.gif|Imagem Comum |*.jpeg|Arquivos Nasca |*.Nasca";
+                SalvarCoisas.Filter = "Imagem Boa |*.png|Imagem |*.ico|Imagem Animada |*.gif|Imagem Comum |*.jpeg|Arquivos SPFE |*.spfe";
 
-                SalvarCoisas.FileName = nomi;
+                SalvarCoisas.FileName = string.IsNullOrWhiteSpace(nomi) ? "spfe-filtro" : nomi;
 
                 if (SalvarCoisas.ShowDialog() == DialogResult.OK)
                 {
                     try
                     {
-                        if (SalvarCoisas.FileName.Contains(".png"))
+                        string ext = System.IO.Path.GetExtension(SalvarCoisas.FileName).ToLowerInvariant();
+                        if (ext == ".png")
                         {
                             IMG.Save(SalvarCoisas.FileName, ImageFormat.Png);
                         }
-                        else if (SalvarCoisas.FileName.Contains(".ico"))
+                        else if (ext == ".ico")
                         {
                             IMG.Save(SalvarCoisas.FileName, ImageFormat.Icon);
                         }
-                        else if (SalvarCoisas.FileName.Contains(".jpeg"))
+                        else if (ext == ".jpeg" || ext == ".jpg")
                         {
                             IMG.Save(SalvarCoisas.FileName, ImageFormat.Jpeg);
                         }
-                        else if (SalvarCoisas.FileName.Contains(".gif"))
+                        else if (ext == ".gif")
                         {
                             IMG.Save(SalvarCoisas.FileName, ImageFormat.Gif);
                         }
-                        else if (SalvarCoisas.FileName.Contains(".Nasca"))
+                        else if (ext == ".spfe")
                         {
-                            IMG.Save(SalvarCoisas.FileName);
+                            IMG.Save(SalvarCoisas.FileName, ImageFormat.Png);
                         }
                         Salvarap.Visible = false;
                     }

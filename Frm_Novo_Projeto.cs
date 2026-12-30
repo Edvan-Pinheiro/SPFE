@@ -103,11 +103,15 @@ namespace SHOW_PHOTO_FOTO_EDITOR
         {
             OpenFileDialog op = new OpenFileDialog();
             op.Title = "Super imagem";
-            op.Filter = "Imagem Boa (*.png)|*.png|Imagem (*.jpg)|*.jpg|Imagem (*.jpeg)|*.jpeg|Imagem Animada (*.gif)|*.gif|Arquivos (*.Nasca)|*.Nasca";
+            op.Filter = "Imagem Boa (*.png)|*.png|Imagem (*.jpg)|*.jpg|Imagem (*.jpeg)|*.jpeg|Imagem Animada (*.gif)|*.gif|Arquivos SPFE (*.spfe)|*.spfe";
             if (op.ShowDialog() == DialogResult.OK)
             {
                 int x, y;
-                Prever.Image = (Image)Image.FromFile(op.FileName).Clone();
+                Prever.Image?.Dispose();
+                using (Image loaded = Image.FromFile(op.FileName))
+                {
+                    Prever.Image = new Bitmap(loaded);
+                }
                 Prever.SizeMode = PictureBoxSizeMode.AutoSize;
                 x = Prever.Size.Width;
                 y = Prever.Size.Height;
@@ -129,7 +133,7 @@ namespace SHOW_PHOTO_FOTO_EDITOR
                 NumeroLargura.Value = 1080;
                 NumeroAltura.Value = 720;
             }
-            else if (ListadeElementos.Text == "Minhatura")
+            else if (ListadeElementos.Text == "Miniatura")
             {
                 NumeroLargura.Value = 720;
                 NumeroAltura.Value = 350;
@@ -214,20 +218,19 @@ namespace SHOW_PHOTO_FOTO_EDITOR
 
         private void TT_Tick(object sender, EventArgs e)
         {
-            g = Graphics.FromImage(IMG);
-
-            g.Clear(Color.FromArgb(85, 0, 115));
-
-            g.FillRectangle(Brushes.DeepPink, new Rectangle(0, 0, (int)(BarraTotal * BarraValor), BarraY));
-
-            g.DrawString(BarraTotal + "%", new Font("Arial", BarraY / 2), Brushes.White, new PointF(BarraX - 40, BarraY / 10));
+            using (Graphics g = Graphics.FromImage(IMG))
+            using (Font f = new Font("Arial", BarraY / 2))
+            {
+                g.Clear(Color.FromArgb(85, 0, 115));
+                g.FillRectangle(Brushes.DeepPink, new Rectangle(0, 0, (int)(BarraTotal * BarraValor), BarraY));
+                g.DrawString(BarraTotal + "%", f, Brushes.White, new PointF(BarraX - 40, BarraY / 10));
+            }
 
             BarraDeDados.Image = IMG;
 
             BarraTotal++;
             if (BarraTotal > 100)
             {
-                g.Dispose();
                 TT.Stop();
                 TT.Enabled = false;
                 Imm = null;

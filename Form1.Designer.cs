@@ -310,7 +310,7 @@
             this.BtnFiltros.Name = "BtnFiltros";
             this.BtnFiltros.Size = new System.Drawing.Size(60, 27);
             this.BtnFiltros.TabIndex = 13;
-            this.BtnFiltros.Text = "Filtos";
+            this.BtnFiltros.Text = "Filtros";
             this.BtnFiltros.UseVisualStyleBackColor = false;
             this.BtnFiltros.Visible = false;
             this.BtnFiltros.Click += new System.EventHandler(this.BtnFiltros_Click);
@@ -501,7 +501,7 @@
             this.label11.Name = "label11";
             this.label11.Size = new System.Drawing.Size(194, 19);
             this.label11.TabIndex = 3;
-            this.label11.Text = "Restalrar configurações";
+            this.label11.Text = "Restaurar configurações";
             this.label11.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // lblAtivarFiltros
@@ -529,7 +529,7 @@
             this.lblprever.Name = "lblprever";
             this.lblprever.Size = new System.Drawing.Size(194, 19);
             this.lblprever.TabIndex = 1;
-            this.lblprever.Text = "Motrar Prever";
+            this.lblprever.Text = "Mostrar Prever";
             this.lblprever.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblprever.Click += new System.EventHandler(this.lblprever_Click);
             // 

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Show Photo Foto Editor (SPFE)</title>
+  <link rel="icon" href="../Resources/Ícone Show Photo Foto Editor.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="desktop-stage">
+    <div class="spfe-window" id="spfeWindow">
+      <!-- Barra de titulo estilo borderless C# WinForms -->
+      <header class="title-bar">
+        <div class="win-controls" aria-label="Controles da janela">
+          <button type="button" class="win-dot red" id="btnShowSplash" title="Tela Inicial / Splash" aria-label="Voltar para Tela Inicial"></button>
+          <button type="button" class="win-dot cyan" id="btnToggleZoom" title="Alternar expansao" aria-label="Expandir area de trabalho"></button>
+          <button type="button" class="win-dot gold" id="btnToggleHelp" title="Sobre o SPFE" aria-label="Sobre o SPFE"></button>
+        </div>
+        <div class="title-brand">
+          <img src="../Resources/Ícone Show Photo Foto Editor.png" alt="Icone SPFE" class="title-icon">
+          <span id="windowTitleText">Show Photo Foto Editor</span>
+        </div>
+        <div class="mode-switch" role="tablist" aria-label="Modos do SPFE">
+          <button type="button" class="mode-tab" data-view="splash" aria-selected="true">Inicio</button>
+          <button type="button" class="mode-tab" data-view="editor" aria-selected="false">Editor</button>
+          <button type="button" class="mode-tab" data-view="filters" aria-selected="false">Filtros</button>
+        </div>
+      </header>
+
+      <!-- MODO 1: TELA INICIAL / SPLASH (Frm_Inicio) -->
+      <section class="view-splash active" id="viewSplash" aria-label="Tela Inicial SPFE">
+        <div class="splash-card">
+          <div class="splash-visual">
+            <img src="../Resources/TELA INICIAL.png" alt="Tela Inicial Show Photo Foto Editor" class="splash-hero-img">
+            <div class="splash-overlay-card">
+              <div class="splash-head">
+                <img src="../Resources/Ícone Show Photo Foto Editor.png" alt="Lente SPFE" class="splash-lens">
+                <div>
+                  <h1>Show Photo Foto Editor</h1>
+                  <p class="splash-tag">SPFE Edition 2020 · Web Studio</p>
+                </div>
+              </div>
+              <p class="splash-desc">
+                Editor de fotos e criador de imagens com manipulacao direta de matrizes de pixels,
+                esfera 3D de texturas, conta-gotas de tela e timeline de 32 quadros.
+              </p>
+              <div class="splash-actions">
+                <button type="button" class="btn-magenta" id="btnEnterEditor">Abrir Editor</button>
+                <button type="button" class="btn-dark" id="btnSplashNew">Novo Projeto</button>
+                <button type="button" class="btn-dark" id="btnSplashDemo">Carregar Arte SPFE</button>
+              </div>
+            </div>
+          </div>
+          <div class="splash-progress-wrap" aria-label="Carregamento inicial">
+            <div class="splash-progress-fill" id="splashProgressFill"></div>
+            <span class="splash-progress-label" id="splashProgressLabel">100%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODO 2: EDITOR PRINCIPAL (Form1 / Frm_Principal) -->
+      <section class="view-editor" id="viewEditor" aria-label="Editor Principal SPFE" hidden>
+        <div class="top-menu">
+          <div class="top-menu-left">
+            <button type="button" class="top-btn" id="btnNewProject">Novo</button>
+            <label class="top-btn file-btn">
+              Abrir
+              <input type="file" id="fileInputEditor" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            </label>
+            <div class="dropdown-wrap">
+              <button type="button" class="top-btn" id="btnToolsMenu">Ferramentas</button>
+              <div class="tools-dropdown" id="toolsDropdown" hidden>
+                <button type="button" id="optTogglePreview">Mostrar Prever</button>
+                <button type="button" id="optLoadSplashSample">Carregar SpleshArt</button>
+                <button type="button" id="optOpenFilters">Abrir Filtros</button>
+                <button type="button" id="optClearCanvas">Limpar Canvas</button>
+              </div>
+            </div>
+            <button type="button" class="top-btn accent" id="btnGoFilters">Filtros</button>
+            <button type="button" class="top-btn icon-only" id="btnSavePng" title="Salvar imagem PNG">
+              <img src="../Resources/Salvar.png" alt="Salvar">
+              <span>Salvar</span>
+              <span class="dirty-dot" id="dirtyDot" hidden></span>
+            </button>
+          </div>
+          <div class="project-badge" id="projectBadge">projeto-spfe: 720 x 450</div>
+        </div>
+
+        <div class="editor-workspace">
+          <!-- Dock Esquerdo (PnlDock) -->
+          <aside class="left-dock" aria-label="Ferramentas de desenho">
+            <button type="button" class="dock-btn active" id="toolBrushBtn" title="Pinceis">
+              <img src="../Resources/icopincel.png" alt="Pincel">
+            </button>
+            <button type="button" class="dock-btn" id="toolEyedropperBtn" title="Conta-gotas no Canvas">
+              <span class="dock-glyph">◎</span>
+            </button>
+            <button type="button" class="dock-btn" id="toolEraserBtn" title="Borracha">
+              <span class="dock-glyph">▧</span>
+            </button>
+            <button type="button" class="dock-btn" id="toolClearBtn" title="Limpar Canvas">
+              <img src="../Resources/iconLixinho.png" alt="Limpar">
+            </button>
+          </aside>
+
+          <!-- Area do Canvas (PnlCapituradeTela) -->
+          <div class="canvas-stage" id="canvasStage">
+            <div class="canvas-frame">
+              <canvas id="mainCanvas" width="720" height="450"></canvas>
+            </div>
+            <div class="mini-preview-card" id="miniPreviewCard" hidden>
+              <div class="mini-preview-head">
+                <span>Prever Canvas</span>
+                <button type="button" id="btnClosePreview">OK</button>
+              </div>
+              <canvas id="miniPreviewCanvas" width="224" height="149"></canvas>
+            </div>
+          </div>
+
+          <!-- Painel Direito (PnlFerramentas) -->
+          <aside class="right-panel" aria-label="Pinceis, Paletas e Esfera 3D">
+            <!-- Bloco Pinceis (PnlPincels) -->
+            <div class="panel-box">
+              <div class="panel-row-between">
+                <span class="panel-label">Tamanho: <strong id="brushSizeVal">6</strong> px</span>
+                <span class="brush-dot-preview" id="brushDotPreview"></span>
+              </div>
+              <input type="range" id="brushSizeSlider" min="1" max="48" value="6" class="spfe-slider">
+              <p class="effect-status" id="brushEffectLabel">Efeito atual: Linha Comum</p>
+              <div class="brush-effects-grid" id="brushEffectsGrid">
+                <button type="button" class="fx-btn active" data-brush="round" title="Linha Comum">
+                  <img src="../Resources/linha.png" alt="Linha Comum">
+                </button>
+                <button type="button" class="fx-btn" data-brush="square" title="Linhas Ligadas">
+                  <img src="../Resources/ligadas.png" alt="Linhas Ligadas">
+                </button>
+                <button type="button" class="fx-btn" data-brush="soft" title="Tiag Suave">
+                  <img src="../Resources/reto.png" alt="Suave">
+                </button>
+                <button type="button" class="fx-btn" data-brush="cubes" title="Cubos de Linhas">
+                  <img src="../Resources/retas.png" alt="Cubos">
+                </button>
+                <button type="button" class="fx-btn" data-brush="spray" title="The Linhas">
+                  <img src="../Resources/curvas e retas.png" alt="Spray">
+                </button>
+              </div>
+            </div>
+
+            <!-- Bloco Paletas / Esfera 3DT -->
+            <div class="panel-box">
+              <div class="panel-tabs-row">
+                <button type="button" class="subtab active" id="tabPaletteBtn">Tipos</button>
+                <button type="button" class="subtab" id="tab3dtBtn">3DT</button>
+              </div>
+
+              <!-- Subpainel Paleta de Cores Reais -->
+              <div id="palettePane">
+                <div class="palette-picker-wrap">
+                  <canvas id="paletteCanvas" width="210" height="210" title="Clique para escolher uma cor"></canvas>
+                </div>
+                <div class="palette-presets">
+                  <button type="button" class="chip active" data-palette="todas">Normal</button>
+                  <button type="button" class="chip" data-palette="redondo">Circular</button>
+                  <button type="button" class="chip" data-palette="quadrado">Quadrado</button>
+                </div>
+              </div>
+
+              <!-- Subpainel Esfera 3D (Pnl3DT) -->
+              <div id="spherePane" hidden>
+                <div class="sphere-box">
+                  <div class="sphere-preview" id="spherePreview">
+                    <img src="../Resources/IMG_EsferaPreta1.png" alt="Esfera 3D SPFE" class="sphere-img">
+                  </div>
+                  <div class="sphere-quick-colors">
+                    <button type="button" class="sq-btn red" data-quick="#DC143C" title="Vermelho">V</button>
+                    <button type="button" class="sq-btn green" data-quick="#00FF66" title="Verde">V</button>
+                    <button type="button" class="sq-btn blue" data-quick="#0088FF" title="Azul">A</button>
+                    <button type="button" class="sq-btn magenta" data-quick="#D500B2" title="Magenta">M</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Controles A R G B (HSA/HSR/HSG/HSB) -->
+              <div class="rgba-controls">
+                <div class="color-swatches">
+                  <div class="swatch current" id="swatchCurrent" title="Cor Atual"></div>
+                  <div class="swatch previous" id="swatchPrevious" title="Ultima Cor"></div>
+                  <span class="rgb-code" id="rgbCodeLabel">213;0;178</span>
+                </div>
+                <div class="slider-line">
+                  <label for="sliderA">A</label>
+                  <input type="range" id="sliderA" min="0" max="255" value="255">
+                </div>
+                <div class="slider-line">
+                  <label for="sliderR">R</label>
+                  <input type="range" id="sliderR" min="0" max="255" value="213">
+                </div>
+                <div class="slider-line">
+                  <label for="sliderG">G</label>
+                  <input type="range" id="sliderG" min="0" max="255" value="0">
+                </div>
+                <div class="slider-line">
+                  <label for="sliderB">B</label>
+                  <input type="range" id="sliderB" min="0" max="255" value="178">
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- MODO 3: ESTUDIO DE FILTROS E TIMELINE (FRM_Filtros) -->
+      <section class="view-filters" id="viewFilters" aria-label="Modulo de Filtros e Timeline SPFE" hidden>
+        <div class="filters-topbar">
+          <div class="filters-top-left">
+            <button type="button" class="top-btn icon-only" id="btnBackEditor" title="Voltar ao Editor">
+              <img src="../Resources/Voltar.png" alt="Voltar">
+              <span>Voltar</span>
+            </button>
+            <button type="button" class="top-btn icon-only" id="btnToggleHeavyFx" title="Alternar painel Efeitos pesados">
+              <img src="../Resources/iconVarinha.png" alt="Varinha">
+              <span>Efeitos Pesados</span>
+            </button>
+            <button type="button" class="top-btn accent" id="btnOpenMatrixPanel">ColorMatrix 5x5</button>
+          </div>
+          <div class="filters-top-right">
+            <span class="filters-status-tag" id="filterStatusTag">Filtro ativo: Original</span>
+            <button type="button" class="top-btn icon-only" id="btnSaveFilterPng" title="Salvar resultado PNG">
+              <img src="../Resources/Salvar.png" alt="Salvar">
+              <span>Salvar PNG</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="filters-main-grid">
+          <!-- Coluna Esquerda: Preview Matrix + Sliders + ColorMatrix 5x5 -->
+          <div class="filter-panel-col">
+            <div class="filter-panel-head">
+              <strong>Img_EFX (Matriz 5x5 + RGB)</strong>
+              <button type="button" class="btn-magenta sm" id="btnApplyFx">Aplicar FX</button>
+            </div>
+            <div class="efx-canvas-box">
+              <canvas id="efxCanvas" width="480" height="270"></canvas>
+            </div>
+            <div class="matrix-thumbs-strip" id="matrixThumbsStrip" aria-label="Previa de matrizes 5x5"></div>
+            <div class="matrix-sliders">
+              <div class="slider-line">
+                <label for="fxRedSlider">Vermelho</label>
+                <input type="range" id="fxRedSlider" min="0" max="20" value="0">
+                <span id="fxRedVal">0</span>
+              </div>
+              <div class="slider-line">
+                <label for="fxGreenSlider">Verde</label>
+                <input type="range" id="fxGreenSlider" min="0" max="20" value="0">
+                <span id="fxGreenVal">0</span>
+              </div>
+              <div class="slider-line">
+                <label for="fxBlueSlider">Azul</label>
+                <input type="range" id="fxBlueSlider" min="0" max="20" value="0">
+                <span id="fxBlueVal">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna Central: Efeitos Pesados Pixel a Pixel (PnlEFX) -->
+          <div class="filter-center-col" id="heavyFxCol">
+            <h3 class="heavy-title">Efeitos pesados (Pixel a Pixel)</h3>
+            <div class="heavy-grid">
+              <button type="button" class="heavy-btn" id="btnFxInvert">Inverter</button>
+              <button type="button" class="heavy-btn" id="btnFxSepia">Sepia</button>
+              <button type="button" class="heavy-btn" id="btnFxMirror">Espelho 2x</button>
+              <button type="button" class="heavy-btn" id="btnFxRgbSplit">RGB Canais</button>
+              <button type="button" class="heavy-btn" id="btnFxStatic">Chuvisco</button>
+              <button type="button" class="heavy-btn" id="btnFxReset">Original</button>
+            </div>
+            <div class="rgb-split-preview" id="rgbSplitBox">
+              <div class="rgb-slot">
+                <canvas id="canvasR" width="96" height="60"></canvas>
+                <span>Canal R</span>
+              </div>
+              <div class="rgb-slot">
+                <canvas id="canvasG" width="96" height="60"></canvas>
+                <span>Canal G</span>
+              </div>
+              <div class="rgb-slot">
+                <canvas id="canvasB" width="96" height="60"></canvas>
+                <span>Canal B</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna Direita: PreverFiltro consolidado -->
+          <div class="filter-panel-col">
+            <div class="filter-panel-head">
+              <strong>PreverFiltro (Resultado Atual)</strong>
+              <span class="fps-chip" id="timelinePlaybackChip">Parado</span>
+            </div>
+            <div class="efx-canvas-box">
+              <canvas id="consolidatedCanvas" width="480" height="270"></canvas>
+            </div>
+            <div class="timeline-controls">
+              <button type="button" class="btn-magenta sm" id="btnAddFrame">+ Capturar Quadro</button>
+              <button type="button" class="btn-dark sm" id="btnPlayTimeline">Play</button>
+              <button type="button" class="btn-dark sm" id="btnPauseTimeline">Parar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra Inferior: Timeline 32 Quadros (PnlTimeLine) -->
+        <div class="timeline-dock">
+          <div class="timeline-header">
+            <span>Timeline de Animacao (32 quadros)</span>
+            <span id="timelineCounter">Quadro 1 / 32</span>
+          </div>
+          <div class="timeline-track" id="timelineTrack"></div>
+        </div>
+      </section>
+
+      <!-- Barra de Status Inferior (PnlStatus #550073) -->
+      <footer class="status-bar">
+        <span id="statusMessage">Pronto · Show Photo Foto Editor</span>
+        <span id="statusCoords">0 X 0</span>
+        <span id="statusColor">213;0;178</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- MODAL NOVO PROJETO (Frm_Novo_Projeto) -->
+  <div class="spfe-modal-backdrop" id="newProjectModal" hidden>
+    <div class="spfe-modal">
+      <div class="spfe-modal-bar">
+        <button type="button" class="win-dot red" id="btnCloseNewModal" aria-label="Fechar"></button>
+        <span>Novo Projeto</span>
+      </div>
+      <div class="spfe-modal-body">
+        <label class="field-group">
+          <span>Nome do projeto:</span>
+          <input type="text" id="newProjName" value="arte-spfe" placeholder="Nome do projeto...">
+        </label>
+        <div class="field-row">
+          <label class="field-group">
+            <span>Formato:</span>
+            <select id="newProjPreset">
+              <option value="720x450">Padrao (720 x 450)</option>
+              <option value="1080x720">Cinema (1080 x 720)</option>
+              <option value="720x350">Miniatura (720 x 350)</option>
+              <option value="500x500">Icone (500 x 500)</option>
+              <option value="1920x1080">16 x 9 (1920 x 1080)</option>
+              <option value="2190x1080">21 x 9 (2190 x 1080)</option>
+              <option value="300x400">3 x 4 (300 x 400)</option>
+              <option value="1280x720">Comum (1280 x 720)</option>
+            </select>
+          </label>
+          <label class="field-group small">
+            <span>Largura:</span>
+            <input type="number" id="newProjW" value="720" min="100" max="2400">
+          </label>
+          <label class="field-group small">
+            <span>Altura:</span>
+            <input type="number" id="newProjH" value="450" min="100" max="1600">
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field-group small">
+            <span>Cor de fundo:</span>
+            <input type="color" id="newProjBg" value="#121418">
+          </label>
+          <label class="field-group">
+            <span>Transparencia Alpha (<strong id="newAlphaVal">255</strong>):</span>
+            <input type="range" id="newProjAlpha" min="0" max="255" value="255">
+          </label>
+        </div>
+      </div>
+      <div class="spfe-modal-actions">
+        <button type="button" class="btn-dark" id="btnCancelNewModal">Cancelar</button>
+        <button type="button" class="btn-magenta" id="btnConfirmNewModal">Criar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SOBRE (Frm_MSG) -->
+  <div class="spfe-modal-backdrop" id="helpModal" hidden>
+    <div class="spfe-modal compact">
+      <div class="spfe-modal-bar">
+        <button type="button" class="win-dot red" id="btnCloseHelpModal" aria-label="Fechar"></button>
+        <span>Sobre o SPFE</span>
+      </div>
+      <div class="spfe-modal-body">
+        <p><strong>Show Photo Foto Editor (SPFE)</strong> · Projeto C# WinForms 2020 de Edvan Pinheiro.</p>
+        <p>Versao web fidelizada a partir dos formularios Frm_Inicio, Form1, Frm_Novo_Projeto e FRM_Filtros usando os recursos visuais originais.</p>
+      </div>
+      <div class="spfe-modal-actions">
+        <button type="button" class="btn-magenta" id="btnOkHelpModal">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

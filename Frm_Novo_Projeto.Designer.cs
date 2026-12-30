@@ -300,7 +300,7 @@
             this.ListadeElementos.FormattingEnabled = true;
             this.ListadeElementos.Items.AddRange(new object[] {
             "Cinema",
-            "Minhatura",
+            "Miniatura",
             "Icone",
             "16 x 9",
             "21 x 9",
